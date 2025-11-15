@@ -74,3 +74,32 @@ export const toggleFavorite = async (
 export const deleteContact = async (db: SQLiteDatabase, id: number) => {
   await db.runAsync(`DELETE FROM contacts WHERE id = ?`, [id]);
 };
+
+export const seedContacts = async (db: SQLiteDatabase) => {
+  const countResult = await db.getFirstAsync<{ count: number }>(
+    "SELECT COUNT(*) as count FROM contacts"
+  );
+
+  // Nếu bảng rỗng thì seed
+  if (countResult.count === 0) {
+    const now = Date.now();
+
+    await db.runAsync(
+      `INSERT INTO contacts (name, phone, email, favorite, created_at)
+       VALUES (?, ?, ?, ?, ?)`,
+      ["Nguyễn Văn A", "0909000111", "vana@example.com", 1, now]
+    );
+
+    await db.runAsync(
+      `INSERT INTO contacts (name, phone, email, favorite, created_at)
+       VALUES (?, ?, ?, ?, ?)`,
+      ["Trần Thị B", "0908000222", "thib@example.com", 0, now]
+    );
+
+    await db.runAsync(
+      `INSERT INTO contacts (name, phone, email, favorite, created_at)
+       VALUES (?, ?, ?, ?, ?)`,
+      ["Phạm Hoàng C", "0907666333", "hoangc@example.com", 1, now]
+    );
+  }
+};

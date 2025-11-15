@@ -3,13 +3,16 @@ import "../global.css";
 import { Stack, Tabs } from "expo-router";
 import { Text } from "react-native";
 import { SQLiteProvider } from "expo-sqlite";
-import { initTable } from "@/db";
+import { initTable, seedContacts } from "@/db";
 
 export default function Layout() {
   return (
     <SQLiteProvider
-      databaseName="simple_contacts.db"
-      onInit={(db) => initTable(db)}
+      databaseName="simple_contacts2.db"
+      onInit={async (db) => {
+        await initTable(db);
+        await seedContacts(db);
+      }}
     >
       <SafeAreaProvider>
         <SafeAreaView className="flex flex-1 bg-white">
