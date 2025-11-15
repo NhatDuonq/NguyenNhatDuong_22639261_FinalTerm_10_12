@@ -5,6 +5,7 @@ import {
   FlatList,
   TouchableOpacity,
   ActivityIndicator,
+  Alert,
 } from "react-native";
 import { useSQLiteContext } from "expo-sqlite";
 import {
@@ -12,6 +13,7 @@ import {
   createContact,
   updateContact,
   toggleFavorite,
+  deleteContact,
 } from "@/db";
 import ContactFormModal from "@/components/ContactFormModal";
 
@@ -53,6 +55,24 @@ export default function ContactsScreen() {
     await load();
   };
 
+  const handleDelete = (item: any) => {
+    Alert.alert(
+      "Xác nhận xóa",
+      `Bạn có chắc muốn xóa liên hệ "${item.name}"?`,
+      [
+        { text: "Hủy", style: "cancel" },
+        {
+          text: "Xóa",
+          style: "destructive",
+          onPress: async () => {
+            await deleteContact(db, item.id);
+            await load();
+          },
+        },
+      ]
+    );
+  };
+
   const renderItem = ({ item }: any) => (
     <View
       style={{
@@ -71,7 +91,7 @@ export default function ContactsScreen() {
         <Text>✉️ {item.email}</Text>
       </View>
 
-      {/* nút Sửa */}
+      {/* EDIT */}
       <TouchableOpacity
         onPress={() => {
           setEditingContact(item);
@@ -79,15 +99,23 @@ export default function ContactsScreen() {
         }}
         style={{ marginRight: 10 }}
       >
-        <Text style={{ color: "blue", fontSize: 16 }}>Sửa</Text>
+        <Text style={{ color: "blue" }}>Sửa</Text>
       </TouchableOpacity>
 
-      {/* nút Favorite */}
+      {/* DELETE */}
+      <TouchableOpacity
+        onPress={() => handleDelete(item)}
+        style={{ marginRight: 10 }}
+      >
+        <Text style={{ color: "red", fontWeight: "bold" }}>Xóa</Text>
+      </TouchableOpacity>
+
+      {/* FAVORITE */}
       <TouchableOpacity onPress={() => handleToggleFavorite(item)}>
         <Text
           style={{
             fontSize: 28,
-            color: Number(item.favorite) === 1 ? "orange" : "#ccc",
+            color: Number(item.favorite) === 1 ? "orange" : "#bbb",
           }}
         >
           ★
@@ -98,6 +126,7 @@ export default function ContactsScreen() {
 
   return (
     <View style={{ flex: 1, padding: 16 }}>
+      {/* Header */}
       <View
         style={{
           flexDirection: "row",
@@ -136,7 +165,6 @@ export default function ContactsScreen() {
         renderItem={renderItem}
       />
 
-      {/* MODAL */}
       <ContactFormModal
         visible={showModal}
         onClose={() => {
