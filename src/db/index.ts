@@ -1,8 +1,6 @@
 import { SQLiteDatabase } from "expo-sqlite";
 
-// ==========================
 // INIT TABLE
-// ==========================
 export const initTable = async (db: SQLiteDatabase) => {
   await db.execAsync(`
       CREATE TABLE IF NOT EXISTS contacts (
@@ -16,9 +14,7 @@ export const initTable = async (db: SQLiteDatabase) => {
   `);
 };
 
-// ==========================
 // CREATE
-// ==========================
 export const createContact = async (
   db: SQLiteDatabase,
   data: { name: string; phone?: string; email?: string }
@@ -34,40 +30,25 @@ export const createContact = async (
   );
 };
 
-// ==========================
-// READ – All Contacts
-// ==========================
+// READ
 export const getAllContacts = async (db: SQLiteDatabase) => {
   return await db.getAllAsync(
-    `
-      SELECT * FROM contacts
-      ORDER BY created_at DESC
-    `
+    `SELECT * FROM contacts ORDER BY created_at DESC`
   );
 };
 
-// ==========================
-// READ – Contact By ID
-// ==========================
 export const getContactById = async (db: SQLiteDatabase, id: number) => {
-  return await db.getFirstAsync(
-    `
-      SELECT * FROM contacts WHERE id = ?
-    `,
-    [id]
-  );
+  return await db.getFirstAsync(`SELECT * FROM contacts WHERE id = ?`, [id]);
 };
 
-// ==========================
-// UPDATE – Edit contact
-// ==========================
+// UPDATE CONTACT
 export const updateContact = async (
   db: SQLiteDatabase,
   data: { id: number; name: string; phone?: string; email?: string }
 ) => {
   await db.runAsync(
     `
-      UPDATE contacts 
+      UPDATE contacts
       SET name = ?, phone = ?, email = ?
       WHERE id = ?
     `,
@@ -75,9 +56,7 @@ export const updateContact = async (
   );
 };
 
-// ==========================
-// UPDATE – Toggle Favorite
-// ==========================
+// TOGGLE FAVORITE
 export const toggleFavorite = async (
   db: SQLiteDatabase,
   id: number,
@@ -85,24 +64,13 @@ export const toggleFavorite = async (
 ) => {
   const newValue = currentFavorite === 1 ? 0 : 1;
 
-  await db.runAsync(
-    `
-      UPDATE contacts 
-      SET favorite = ?
-      WHERE id = ?
-    `,
-    [newValue, id]
-  );
+  await db.runAsync(`UPDATE contacts SET favorite = ? WHERE id = ?`, [
+    newValue,
+    id,
+  ]);
 };
 
-// ==========================
 // DELETE
-// ==========================
 export const deleteContact = async (db: SQLiteDatabase, id: number) => {
-  await db.runAsync(
-    `
-      DELETE FROM contacts WHERE id = ?
-    `,
-    [id]
-  );
+  await db.runAsync(`DELETE FROM contacts WHERE id = ?`, [id]);
 };
