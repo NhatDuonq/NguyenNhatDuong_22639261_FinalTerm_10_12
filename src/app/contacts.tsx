@@ -7,7 +7,12 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useSQLiteContext } from "expo-sqlite";
-import { getAllContacts, createContact, toggleFavorite } from "@/db";
+import {
+  getAllContacts,
+  createContact,
+  updateContact,
+  toggleFavorite,
+} from "@/db";
 import ContactFormModal from "@/components/ContactFormModal";
 
 export default function ContactsScreen() {
@@ -17,6 +22,7 @@ export default function ContactsScreen() {
   const [loading, setLoading] = useState(true);
 
   const [showModal, setShowModal] = useState(false);
+  const [editingContact, setEditingContact] = useState<any>(null);
 
   const load = async () => {
     setLoading(true);
@@ -31,8 +37,15 @@ export default function ContactsScreen() {
 
   const handleAdd = async (data: any) => {
     await createContact(db, data);
-    await load();
     setShowModal(false);
+    await load();
+  };
+
+  const handleEdit = async (data: any) => {
+    await updateContact(db, { ...data, id: editingContact.id });
+    setEditingContact(null);
+    setShowModal(false);
+    await load();
   };
 
   const handleToggleFavorite = async (item: any) => {
@@ -52,22 +65,29 @@ export default function ContactsScreen() {
         alignItems: "center",
       }}
     >
-      {/* Info */}
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: 18, fontWeight: "bold" }}>{item.name}</Text>
         <Text>📞 {item.phone}</Text>
         <Text>✉️ {item.email}</Text>
       </View>
 
-      {/* ★ FAVORITE */}
+      {/* nút Sửa */}
       <TouchableOpacity
-        onPress={() => handleToggleFavorite(item)}
-        style={{ paddingHorizontal: 8 }}
+        onPress={() => {
+          setEditingContact(item);
+          setShowModal(true);
+        }}
+        style={{ marginRight: 10 }}
       >
+        <Text style={{ color: "blue", fontSize: 16 }}>Sửa</Text>
+      </TouchableOpacity>
+
+      {/* nút Favorite */}
+      <TouchableOpacity onPress={() => handleToggleFavorite(item)}>
         <Text
           style={{
             fontSize: 28,
-            color: Number(item.favorite) === 1 ? "orange" : "#bbb",
+            color: Number(item.favorite) === 1 ? "orange" : "#ccc",
           }}
         >
           ★
@@ -78,7 +98,6 @@ export default function ContactsScreen() {
 
   return (
     <View style={{ flex: 1, padding: 16 }}>
-      {/* Header */}
       <View
         style={{
           flexDirection: "row",
@@ -117,11 +136,15 @@ export default function ContactsScreen() {
         renderItem={renderItem}
       />
 
+      {/* MODAL */}
       <ContactFormModal
         visible={showModal}
-        onClose={() => setShowModal(false)}
-        onSubmit={handleAdd}
-        initialValues={null}
+        onClose={() => {
+          setShowModal(false);
+          setEditingContact(null);
+        }}
+        onSubmit={editingContact ? handleEdit : handleAdd}
+        initialValues={editingContact}
       />
     </View>
   );
